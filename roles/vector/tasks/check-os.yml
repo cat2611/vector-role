@@ -1,0 +1,9 @@
+tasks:
+  - name: Вывод информации об ОС и пакетном менеджере
+    ansible.builtin.debug:
+    msg:
+    - "Семейство ОС: {{ ansible_os_family }}"
+    - "Дистрибутив: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+    - "Пакетный менеджер: {{ ansible_pkg_mgr }}" 
+  - name: Установка пакетного менеджера
+    amsible.builtin.set_fact:
