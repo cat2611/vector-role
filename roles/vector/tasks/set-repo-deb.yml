@@ -1,0 +1,42 @@
+- name: Vector repo (DEB) | Install prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - gnupg
+    state: present
+    update_cache: true
+  when: vector_pkg_mgr == 'apt'
+
+- name: Vector repo (DEB) | Ensure keyring directory exists
+  ansible.builtin.file:
+    path: /usr/share/keyrings
+    state: directory
+    mode: "0755"
+  when: vector_pkg_mgr == 'apt'
+
+- name: Vector repo (DEB) | Download Datadog APT key (current)
+  ansible.builtin.get_url:
+    url: https://apt.vector.dev/keys/DATADOG_APT_KEY_CURRENT.public
+    dest: /usr/share/keyrings/DATADOG_APT_KEY_CURRENT.public
+    mode: "0644"
+    force: true
+  when: vector_pkg_mgr == 'apt'
+
+- name: Vector repo (DEB) | Download Datadog APT key (F14F620E, expires 2032)
+  ansible.builtin.get_url:
+    url: https://apt.vector.dev/keys/DATADOG_APT_KEY_F14F620E.public
+    dest: /usr/share/keyrings/DATADOG_APT_KEY_F14F620E.public
+    mode: "0644"
+    force: true
+  when: vector_pkg_mgr == 'apt'
+
+- name: Vector repo (DEB) | Add Vector APT repository
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [signed-by=/usr/share/keyrings/DATADOG_APT_KEY_CURRENT.public]
+      https://apt.vector.dev/ stable 1
+    filename: vector
+    state: present
+    update_cache: true
+  when: vector_pkg_mgr == 'apt'

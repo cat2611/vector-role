@@ -1,0 +1,22 @@
+{#-
+  Шаблон конфигурации Vector для сбора stdout-логов из нескольких контейнеров.
+  Ожидает переменную `containers` — список имён контейнеров (строк).
+  Пример: containers = ["database", "backend", "cache"]
+-#}
+sources:
+{%- for container in containers %}
+  {{ container }}_logs:
+    type: docker_logs
+    include_containers:
+      - "{{ container }}"
+{%- endfor %}
+
+sinks:
+  print_to_stdout:
+    type: console
+    inputs:
+{%- for container in containers %}
+      - "{{ container }}_logs"
+{%- endfor %}
+    encoding:
+      codec: json

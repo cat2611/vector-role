@@ -1,9 +1,14 @@
-tasks:
-  - name: Вывод информации об ОС и пакетном менеджере
-    ansible.builtin.debug:
-    msg:
-    - "Семейство ОС: {{ ansible_os_family }}"
-    - "Дистрибутив: {{ ansible_distribution }} {{ ansible_distribution_version }}"
-    - "Пакетный менеджер: {{ ansible_pkg_mgr }}" 
-  - name: Установка пакетного менеджера
-    amsible.builtin.set_fact:
+- name:  Detect package manager
+  ansible.builtin.set_fact:
+    vector_pkg_mgr: >-
+      {{
+        'apt' if ansible_os_family == 'Debian'
+        else 'yum' if ansible_os_family == 'RedHat'
+        else 'unsupported'
+      }}
+
+- name: Vector repo | Fail on unsupported OS
+  ansible.builtin.fail:
+    msg: "Unsupported OS family: {{ ansible_os_family }}"
+  when: vector_pkg_mgr == 'unsupported'
+

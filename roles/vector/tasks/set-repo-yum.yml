@@ -1,0 +1,17 @@
+- name: Vector repo (RPM) | Import Datadog RPM GPG key
+  ansible.builtin.rpm_key:
+    key: https://yum.vector.dev/stable/datadog-rpm.gpg.key
+    state: present
+  when: vector_pkg_mgr == 'yum'
+
+- name: Vector repo (RPM) | Add Vector YUM repository
+  ansible.builtin.yum_repository:
+    name: vector
+    description: Vector Repo
+    baseurl: https://yum.vector.dev/stable/$basearch/
+    enabled: true
+    gpgcheck: true
+    gpgkey: https://yum.vector.dev/stable/datadog-rpm.gpg.key
+    repo_gpgcheck: true
+    sslverify: true
+  when: vector_pkg_mgr == 'yum'

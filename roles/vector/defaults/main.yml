@@ -1,2 +1,9 @@
 ---
 # defaults file for vector-role
+containers:
+  - database
+  - backend
+  - cache
+
+vector_config_dir: /etc/vector
+vector_config_path: "{{ vector_config_dir }}/vector.yaml"
