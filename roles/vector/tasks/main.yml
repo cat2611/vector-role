@@ -1,2 +1,7 @@
 ---
 # tasks file for vector-role
+- include tasks: check-os.yml
+- include tasks: set-repo-deb.yml
+- include tasks: set-repo-yum.yml
+- include tasks: install.yml
+- include tasks: configure.yml
