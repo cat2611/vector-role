@@ -1,7 +1,16 @@
 ---
 # tasks file for vector-role
-- include tasks: check-os.yml
-- include tasks: set-repo-deb.yml
-- include tasks: set-repo-yum.yml
-- include tasks: install.yml
-- include tasks: configure.yml
+- name: Проверить ОС
+  ansible.builtin.include_tasks: check-os.yml
+
+- name: Настроить DEB-репозиторий
+  ansible.builtin.include_tasks: set-repo-deb.yml
+
+- name: Настроить YUM-репозиторий
+  ansible.builtin.include_tasks: set-repo-yum.yml
+
+- name: Установить Vector
+  ansible.builtin.include_tasks: install.yml
+
+- name: Настроить Vector
+  ansible.builtin.include_tasks: configure.yml
