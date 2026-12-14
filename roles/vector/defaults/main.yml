@@ -1,9 +1,7 @@
 ---
-# defaults file for vector-role
-containers:
-  - database
-  - backend
-  - cache
-
-vector_config_dir: /etc/vector
-vector_config_path: "{{ vector_config_dir }}/vector.yaml"
+vector_version: "0.41.1"
+vector_config_dir: "/etc/vector"
+vector_config_file: "{{ vector_config_dir }}/vector.yaml"
+vector_api_port: 8686
+vector_service_enabled: true
+vector_service_state: started

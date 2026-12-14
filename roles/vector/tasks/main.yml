@@ -1,16 +1,51 @@
 ---
-# tasks file for vector-role
-- name: Проверить ОС
-  ansible.builtin.include_tasks: check-os.yml
+- name: Install Vector repository (Debian)
+  ansible.builtin.shell: |
+    curl -fsSL {{ vector_apt_key_url }} | gpg --dearmor -o {{ vector_apt_keyring_path }}
+  args:
+    creates: "{{ vector_apt_keyring_path }}"
+  when: ansible_os_family == "Debian"
 
-- name: Настроить DEB-репозиторий
-  ansible.builtin.include_tasks: set-repo-deb.yml
+- name: Add Vector apt repository
+  ansible.builtin.apt_repository:
+    repo: "{{ vector_apt_repo }}"
+    filename: vector
+  when: ansible_os_family == "Debian"
 
-- name: Настроить YUM-репозиторий
-  ansible.builtin.include_tasks: set-repo-yum.yml
+- name: Add Vector yum repository
+  ansible.builtin.yum_repository:
+    name: Vector
+    description: Vector
+    baseurl: "{{ vector_yum_repo_baseurl }}"
+    gpgcheck: yes
+    gpgkey: "{{ vector_yum_gpgkey }}"
+  when: ansible_os_family == "RedHat"
 
-- name: Установить Vector
-  ansible.builtin.include_tasks: install.yml
+- name: Install Vector
+  ansible.builtin.package:
+    name: "vector{% if ansible_os_family == 'Debian' %}={{ vector_version }}{% else %}-{{ vector_version }}{% endif %}"
+    state: present
 
-- name: Настроить Vector
-  ansible.builtin.include_tasks: configure.yml
+- name: Ensure Vector config directory exists
+  ansible.builtin.file:
+    path: "{{ vector_config_dir }}"
+    state: directory
+    owner: vector
+    group: vector
+    mode: "0755"
+
+- name: Deploy Vector configuration
+  ansible.builtin.template:
+    src: vector.yaml.j2
+    dest: "{{ vector_config_file }}"
+    owner: vector
+    group: vector
+    mode: "0644"
+    validate: "vector validate --config %s"
+  notify: Restart Vector
+
+- name: Ensure Vector service is running
+  ansible.builtin.systemd:
+    name: vector
+    enabled: "{{ vector_service_enabled }}"
+    state: "{{ vector_service_state }}"

@@ -1,0 +1,25 @@
+---
+api:
+  enabled: true
+  address: "0.0.0.0:{{ vector_api_port }}"
+
+sources:
+  journald_logs:
+    type: journald
+    journal_directory: /var/log/journal
+
+  file_logs:
+    type: file
+    include:
+      - /var/log/*.log
+      - /var/log/syslog
+      - /var/log/messages
+
+sinks:
+  stdout:
+    type: console
+    inputs:
+      - journald_logs
+      - file_logs
+    encoding:
+      codec: json

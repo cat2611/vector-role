@@ -1,3 +1,6 @@
 ---
-# vars file for vector-role
-# package_name: nginx
+vector_apt_key_url: "https://keys.datadoghq.com/DATADOG_APT_KEY_CURRENT.public"
+vector_apt_keyring_path: "/etc/apt/keyrings/datadog-archive-keyring.gpg"
+vector_apt_repo: "deb [signed-by={{ vector_apt_keyring_path }}] https://apt.vector.dev stable vector-0"
+vector_yum_repo_baseurl: "https://yum.vector.dev/stable/vector-0/$basearch/"
+vector_yum_gpgkey: "https://keys.datadoghq.com/DATADOG_RPM_KEY_CURRENT.public"
