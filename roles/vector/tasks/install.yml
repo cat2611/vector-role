@@ -1,4 +1,0 @@
-- name: Установить пакет (автовыбор менеджера)
-  ansible.builtin.package:
-    name: "{{ package_name }}"
-    state: present
